@@ -1,0 +1,25 @@
+name: Coletar licitacoes
+on:
+  schedule:
+    - cron: '17 9,21 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: coletar
+jobs:
+  coletar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Preparar a pasta de dados
+        run: |
+          git config --global user.name robo
+          git config --global user.email robo@users.noreply.github.com
+          URL="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          git clone -q --depth 1 --branch dados "$URL" saida || (git init -q saida && git -C saida remote add origin "$URL")
+      - run: node coletar.mjs
